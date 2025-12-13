@@ -1,0 +1,37 @@
+from flask import Flask, request, jsonify
+from datetime import datetime
+
+app = Flask(_name_)
+
+@app.route('/data', methods=['GET'])
+def receive_data():
+    try:
+        # Get values from ESP32
+        temperature = request.args.get('t', type=float)
+        humidity = request.args.get('h', type=float)
+        ir_digital = request.args.get('ir_digital', type=int)
+
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        print("------ ESP32 DATA ------")
+        print(f"Time        : {timestamp}")
+        print(f"Temperature : {temperature} °C")
+        print(f"Humidity    : {humidity} %")
+        print(f"IR Detected : {'YES' if ir_digital == 1 else 'NO'}")
+        print("------------------------")
+
+        return jsonify({
+            "status": "success",
+            "temperature": temperature,
+            "humidity": humidity,
+            "ir_detected": ir_digital
+        }), 200
+
+    except Exception as e:
+        print("Error:", e)
+        return jsonify({"status": "error"}), 400
+
+
+if _name_ == '_main_':
+    # IMPORTANT: host=0.0.0.0 so ESP32 can access it
+    app.run(host='0.0.0.0', port=5000, debug=True)

@@ -1,0 +1,29 @@
+from flask import Flask, request, jsonify
+import base64
+import time
+import os
+
+app = Flask(_name_)
+
+SAVE_DIR = "captures"
+os.makedirs(SAVE_DIR, exist_ok=True)
+
+@app.route("/upload", methods=["POST"])
+def upload():
+    data = request.json
+
+    event = data.get("event")
+    image_b64 = data.get("image")
+
+    print("📡 EVENT RECEIVED FROM LAPTOP A:", event)
+
+    if image_b64:
+        filename = f"{SAVE_DIR}/img_{int(time.time())}.jpg"
+        with open(filename, "wb") as f:
+            f.write(base64.b64decode(image_b64))
+        print("🖼 Image saved:", filename)
+
+    return jsonify({"status": "ok"})
+
+if _name_ == "_main_":
+    app.run(host="0.0.0.0", port=5000)
